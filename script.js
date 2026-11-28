@@ -1,7 +1,7 @@
 'use strict';
 
 /* =====================================================================
-   PHANT STUDIO — Suivi & Gestion Projets  (v3.2.0)
+   PHANT STUDIO — Suivi & Gestion Projets  (v3.3.0)
    Données : localStorage (cet appareil) + data.json dans un dépôt
    GitHub PRIVÉ (synchronisation entre appareils).
    ===================================================================== */
@@ -14,7 +14,9 @@ const LS = {
     notesTarget: 'phant_notes_target',
     ghUser: 'phant_gh_user',
     ghRepo: 'phant_gh_repo',
-    ghToken: 'phant_gh_token'
+    ghToken: 'phant_gh_token',
+    acces: 'phant_acces',
+    kept: 'phant_kept'
 };
 const DEFAULT_RATE = 35;
 const FORGOTTEN_TIMER_SECS = 4 * 3600;
@@ -163,7 +165,7 @@ const ACTIONS = {
     loadQuestionnaire, openProjectModal, exportICS, changeCalendarMonth, openClientModal, closeModal, clearSessionFilters,
     openManualSessionModal, closeAndOpenConfig,
     editProject, deleteProject, cancelClientModal, cancelProjectModal, suggestBudgetFromPrice, openLoginSetup, openVersionsModal,
-    exportBackupJSON, logout, restoreVersion, openProjectDetailModal, editSession, deleteSession, startTimerForProject,
+    exportBackupJSON, logout, logoutAll, restoreVersion, openProjectDetailModal, editSession, deleteSession, startTimerForProject,
     openManualSessionForProject, addStep, moveStep, deleteStep, deleteLink, openNotesForProject, setProjectFilter,
     editClient, deleteClient,
     // champs (change / input)
@@ -261,10 +263,11 @@ document.addEventListener('DOMContentLoaded', () => {
     lsDel('phant_gemini_key'); lsDel('phant_gemini_model');
     setupKeyboard();
 
-    if (isConfigured()) syncFromGitHub();
+    let outMsg = ''; try { outMsg = sessionStorage.getItem('phant_out') || ''; sessionStorage.removeItem('phant_out'); } catch (e) { /* rien */ }
+    if (isConfigured()) { syncFromGitHub(); checkAcces(); }
     else {
-        updateSyncBadge('warning', 'Local uniquement');
-        fetchLoginBlob().then(b => { loginBlob = b; if (b && !isConfigured()) openLoginModal('login'); });
+        updateSyncBadge('warning', outMsg || 'Local uniquement');
+        fetchLoginBlob().then(b => { loginBlob = b; if (b && !isConfigured()) { openLoginModal('login'); document.getElementById('login-msg').textContent = outMsg; } });
     }
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -415,6 +418,7 @@ async function syncFromGitHub() {
             updateSyncBadge('success', 'Synchronisé');
         }
     } catch (err) {
+        if (err.status === 401) return lockOut();
         console.error('Échec synchronisation GitHub :', err);
         updateSyncBadge('error', err.message || 'Erreur de synchronisation');
     }
@@ -443,6 +447,7 @@ async function pushToGitHub() {
             await pushOnce();
         } while (saveAgain);
     } catch (err) {
+        if (err.status === 401) return lockOut();
         console.error('Erreur enregistrement GitHub :', err);
         updateSyncBadge('error', `${err.message || 'Erreur'} — données gardées sur cet appareil`);
     } finally {
@@ -588,6 +593,28 @@ const LOGIN_FILE = 'acces.json';
 const LOGIN_ITER = 600000;
 let loginBlob = null;
 let loginMode = 'login';
+let freshLogin = false; // jeton venant d'être déchiffré : s'il est refusé, c'est celui du login qui est mort
+
+/* Accès retiré (jeton refusé, ou login changé depuis un autre appareil) : on efface tout de cet appareil.
+   Des modifications pas encore envoyées sont mises de côté, invisibles, et reviennent à la prochaine connexion. */
+function lockOut(why = 'Jeton GitHub refusé (supprimé ou expiré) : reconnectez-vous.') {
+    if (freshLogin) why = 'Le jeton enregistré dans le login a été supprimé sur GitHub : « Saisir un jeton », collez un nouveau jeton, puis « Activer le login ».';
+    if (lsGet(LS.dirty) === '1') lsSet(LS.kept, lsGet(LS.data));
+    Object.keys(localStorage).filter(k => k.startsWith('phant_') && k !== LS.kept).forEach(lsDel);
+    try { sessionStorage.clear(); sessionStorage.setItem('phant_out', why); } catch (e) { /* rien */ }
+    location.replace(location.pathname);
+}
+/* Lu par l'API (pas par le site, qui met une minute à se mettre à jour) : le login a-t-il changé ailleurs ? */
+async function checkAcces() {
+    let r; try { r = await ghFetch(`https://api.github.com/repos/${LOGIN_REPO}/contents/${LOGIN_FILE}?t=${Date.now()}`); } catch (e) { return; } // hors ligne : on ne déconnecte pas
+    if (r.status === 401) return lockOut();
+    if (!r.ok) return;
+    let b; try { b = JSON.parse(b64DecodeUtf8((await r.json()).content)).data; } catch (e) { return; }
+    freshLogin = false;
+    const mine = lsGet(LS.acces);
+    // shortcut: un appareil connecté avant la v3.3.0 adopte le login actuel, déconnecté seulement au prochain changement
+    if (!mine) lsSet(LS.acces, b); else if (b !== mine) lockOut('Déconnecté depuis un autre appareil : reconnectez-vous.');
+}
 
 const u64 = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const d64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -615,10 +642,12 @@ async function fetchLoginBlob() {
 }
 
 function openLoginModal(mode) {
-    loginMode = mode;
-    const setup = mode === 'setup';
-    document.getElementById('login-title').textContent = setup ? 'Activer le login' : 'Connexion';
-    document.getElementById('login-intro').textContent = setup
+    loginMode = mode === 'all' ? 'setup' : mode;
+    const setup = loginMode === 'setup';
+    document.getElementById('login-title').textContent = mode === 'all' ? 'Déconnecter les autres appareils' : setup ? 'Activer le login' : 'Connexion';
+    document.getElementById('login-intro').textContent = mode === 'all'
+        ? 'Tous les autres appareils seront déconnectés et effacés. Cet appareil reste connecté. Retapez votre identifiant et votre mot de passe (ou choisissez-en de nouveaux).'
+        : setup
         ? 'Choisissez un identifiant et un mot de passe propres à Phant Studio (pas ceux de GitHub). Sur un nouvel appareil, il suffira de les saisir.'
         : 'Votre identifiant et votre mot de passe Phant Studio pour retrouver vos projets sur cet appareil.';
     document.getElementById('login-confirm-wrap').classList.toggle('hidden', !setup);
@@ -631,11 +660,12 @@ function openLoginModal(mode) {
     setTimeout(() => document.getElementById('login-id').focus(), 100);
 }
 
-function openLoginSetup() {
+function openLoginSetup(all) {
     if (!isConfigured()) { alert('Enregistrez d\'abord le jeton GitHub dans les réglages.'); return; }
     closeModal('config-modal');
-    openLoginModal('setup');
+    openLoginModal(all === true ? 'all' : 'setup');
 }
+function logoutAll() { openLoginSetup(true); }
 
 async function handleLoginSubmit(e) {
     e.preventDefault();
@@ -650,8 +680,10 @@ async function handleLoginSubmit(e) {
         try {
             const d = await loginDecrypt(id, pw, loginBlob);
             ghConfig = { username: d.o, repo: d.r, token: d.k };
-            lsSet(LS.ghToken, d.k); lsSet(LS.ghUser, d.o); lsSet(LS.ghRepo, d.r);
-            fileSha = null; repoPrivacyChecked = false;
+            lsSet(LS.ghToken, d.k); lsSet(LS.ghUser, d.o); lsSet(LS.ghRepo, d.r); lsSet(LS.acces, loginBlob);
+            fileSha = null; repoPrivacyChecked = false; freshLogin = true;
+            const kept = safeParse(lsGet(LS.kept), null);
+            if (kept) { appData = normalizeData(kept); lsSet(LS.data, JSON.stringify(appData)); lsSet(LS.dirty, '1'); lsDel(LS.kept); updateAllViews(); }
             closeModal('login-modal');
             syncFromGitHub();
         } catch (err) { msg.textContent = '✗ Identifiant ou mot de passe incorrect'; }
@@ -674,7 +706,8 @@ async function handleLoginSubmit(e) {
             body: JSON.stringify({ message: 'Accès chiffré', content: b64EncodeUtf8(JSON.stringify({ v: 1, data: blob }) + '\n'), ...(sha ? { sha } : {}) })
         });
         if (!r.ok) throw new GitHubError(r.status, ghErrorText(r.status));
-        msg.textContent = '✓ Activé. Sur un nouvel appareil, ouvrez adrienfeuilloy.github.io/phant-studio-app et connectez-vous (disponible d\'ici une minute).';
+        lsSet(LS.acces, blob);
+        msg.textContent = '✓ Activé. Les autres appareils seront déconnectés et effacés à leur prochaine ouverture. Pour les reconnecter, ouvrez adrienfeuilloy.github.io/phant-studio-app et saisissez ces identifiant et mot de passe (disponible d\'ici une minute).';
     } catch (err) {
         msg.textContent = (err.status === 403 || err.status === 404)
             ? '✗ Le jeton n\'a pas accès au dépôt phant-studio-app. Ajoutez-le à votre jeton GitHub (Repository access, Contents : lecture et écriture), puis réessayez.'
