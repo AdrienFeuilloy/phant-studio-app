@@ -1,7 +1,8 @@
 /* ==========================================================
    PhantStudio — page Nouvel onglet
-   Charte : sable #CEB694 / encre #1B1A18
-   Bande : rouge #CC0C33, jaune #D1A802, turquoise #02968A, sarcelle #006B6E
+   Charte PhantStudio v2.0 : Sable #E3CFB4, Beige #CEB694, Encre #150C1B, Violet nuit #2B0263 (mode nuit)
+   Bande : Framboise #A12950, Jaune doré #F8AE53, Teal #02968A, Orange #E8724C
+   (noms internes gardés : rouge = Framboise, jaune = Jaune doré, turquoise = Teal, sarcelle = Orange)
    Titres : Changa — Textes : Commissioner
    ========================================================== */
 
@@ -24,12 +25,14 @@
 }
 
 :root {
-  --sable: #CEB694;
-  --encre: #1B1A18;
-  --rouge: #CC0C33;
-  --jaune: #D1A802;
+  --sable: #E3CFB4;
+  --beige: #CEB694;
+  --encre: #150C1B;
+  --nuit: #2B0263;
+  --rouge: #A12950;
+  --jaune: #F8AE53;
   --turquoise: #02968A;
-  --sarcelle: #006B6E;
+  --sarcelle: #E8724C;
 
   --f-titre: "Changa", Impact, "Arial Narrow", sans-serif;
   --f-texte: "Commissioner", "Segoe UI", system-ui, sans-serif;
@@ -40,23 +43,23 @@
 
 /* Mode sombre (par défaut) */
 html[data-mode="sombre"] {
-  --fond: var(--encre);
+  --fond: var(--nuit);
   --texte: var(--sable);
-  --texte-doux: rgba(206,182,148,.62);
-  --carte: #24221f;
-  --carte-bord: rgba(206,182,148,.12);
-  --champ: #151413;
-  --survol: #2e2b27;
+  --texte-doux: rgba(227,207,180,.72);
+  --carte: var(--encre);
+  --carte-bord: rgba(227,207,180,.14);
+  --champ: var(--nuit);
+  --survol: #4D3C58;
 }
 /* Mode clair */
 html[data-mode="clair"] {
   --fond: var(--sable);
   --texte: var(--encre);
-  --texte-doux: rgba(27,26,24,.62);
-  --carte: #dcc8aa;
-  --carte-bord: rgba(27,26,24,.14);
-  --champ: #e9dbc6;
-  --survol: #e4d3b9;
+  --texte-doux: rgba(21,12,27,.72);
+  --carte: #DFD0BA;
+  --carte-bord: rgba(21,12,27,.14);
+  --champ: #F7F1E9;
+  --survol: #EDE0CE;
 }
 
 * { box-sizing: border-box; }
@@ -235,7 +238,9 @@ html[data-mode="clair"] .bande i:nth-child(5) { background: var(--encre); }
   color: var(--sable);
 }
 .cartouche.c-sable .cartouche-etiquette,
-.cartouche.c-jaune .cartouche-etiquette { color: var(--encre); }
+.cartouche.c-jaune .cartouche-etiquette,
+.cartouche.c-turquoise .cartouche-etiquette,
+.cartouche.c-sarcelle .cartouche-etiquette { color: var(--encre); }
 .cartouche-etiquette h2 {
   margin: 0;
   flex: 1;
@@ -281,6 +286,8 @@ html[data-mode="clair"] .bande i:nth-child(5) { background: var(--encre); }
 .lien .favicon.avec-image { background: #fff; }
 .lien .nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cartouche.c-jaune .favicon,
+.cartouche.c-turquoise .favicon,
+.cartouche.c-sarcelle .favicon,
 .cartouche.c-sable .favicon { color: var(--encre); }
 html[data-mode="clair"] .cartouche.c-sable { --c: var(--encre); }
 html[data-mode="clair"] .cartouche.c-sable .cartouche-etiquette,
@@ -385,10 +392,10 @@ html[data-mode="clair"] .devis-prix, html[data-mode="clair"] .devis-budget { col
   padding: 2px 9px;
   border-radius: 999px;
   background: var(--turquoise);
-  color: var(--sable);
+  color: var(--encre);
 }
 .tag.google { background: var(--jaune); color: var(--encre); }
-.tag.portfolio { background: var(--rouge); }
+.tag.portfolio { background: var(--rouge); color: var(--sable); }
 
 /* Notes */
 .carte-notes textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
@@ -432,7 +439,7 @@ html[data-mode="clair"] .devis-prix, html[data-mode="clair"] .devis-budget { col
   transition: all .15s;
 }
 .zone-depot:hover { border-color: var(--texte); background: var(--survol); }
-.zone-depot.survol { border-color: var(--rouge); border-style: solid; background: rgba(204,12,51,.12); transform: scale(1.02); }
+.zone-depot.survol { border-color: var(--rouge); border-style: solid; background: rgba(161,41,80,.12); transform: scale(1.02); }
 .zone-icone { font-size: 26px; line-height: 1; color: var(--rouge); font-weight: 700; }
 .zone-depot small { color: var(--texte-doux); font-size: 12px; }
 .resultats { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 520px; overflow: auto; }
@@ -531,7 +538,7 @@ html[data-mode="clair"] .devis-prix, html[data-mode="clair"] .devis-budget { col
   color: var(--texte);
   box-shadow: 0 20px 60px rgba(0,0,0,.45);
 }
-.dlg::backdrop { background: rgba(10,10,9,.6); backdrop-filter: blur(3px); }
+.dlg::backdrop { background: rgba(21,12,27,.6); backdrop-filter: blur(3px); }
 .dlg h3 { margin: 0 0 14px; font-family: var(--f-titre); font-weight: 800; font-size: 22px; letter-spacing: .03em; }
 .dlg label { display: block; font-size: 13px; color: var(--texte-doux); margin-bottom: 12px; }
 .dlg label input, .dlg label select { margin-top: 4px; color: var(--texte); }
