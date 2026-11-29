@@ -52,7 +52,6 @@
         <div class="droplet-onglets" role="tablist">
           <button class="droplet-onglet" data-d="web" role="tab">Export web</button>
           <button class="droplet-onglet" data-d="lego" role="tab">Mosaïque LEGO</button>
-          <button class="droplet-onglet" data-d="facade" role="tab">Façade</button>
           <a class="droplet-onglet droplet-lien" href="droplets-complets.html">Tous les outils ↗</a>
         </div>
         <div id="opt-web" class="droplet-options">
@@ -71,9 +70,6 @@
             <option value="64">64 tenons</option><option value="96">96 tenons</option><option value="128">128 tenons</option>
           </select></label>
           <label class="case"><input id="d-tramage" type="checkbox"> Tramage <small>(dégradés plus doux)</small></label>
-        </div>
-        <div id="opt-facade" class="droplet-options" hidden>
-          <p class="facade-note">Dépose la photo : tu copies un prompt, tu l'analyses dans une conversation dédiée avec la photo, puis tu recolles la réponse ici. Le dessin et la planche se font sur ton appareil.</p>
         </div>
         <label id="zone-depot" class="zone-depot">
           <input id="fichier-droplet" type="file" accept="image/*" hidden>
@@ -201,7 +197,6 @@
 
   <script src="astuces.js"></script>
   <script src="app.js"></script>
-  <script src="facade.js"></script>
   <script src="droplets.js"></script>
 </body>
 </html>

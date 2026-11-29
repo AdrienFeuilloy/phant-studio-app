@@ -3,7 +3,6 @@
    Rien n'est envoyé sur internet.
    - Export web : redimensionne + compresse (WebP / JPEG / PNG)
    - Mosaïque LEGO : vue de dessus, en tenons, avec liste des pièces
-   - Découpe façade : voir facade.js
    ========================================================== */
 "use strict";
 (() => {
@@ -77,6 +76,7 @@
   const CLE = "phantaccueil_droplets";
   let O = { mode: "web", largeur: 1600, format: "image/webp", qualite: 80, tenons: 48, tramage: false };
   try { O = { ...O, ...JSON.parse(localStorage.getItem(CLE) || "{}") }; } catch {}
+  if (O.mode === "facade") O.mode = "web"; // onglet retiré
   const memoriser = () => { try { localStorage.setItem(CLE, JSON.stringify(O)); } catch {} };
 
   /* ---------- Interface ---------- */
@@ -84,8 +84,7 @@
     document.querySelectorAll(".droplet-onglet[data-d]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.d === O.mode)));
     $("#opt-web").hidden = O.mode !== "web";
     $("#opt-lego").hidden = O.mode !== "lego";
-    $("#opt-facade").hidden = O.mode !== "facade";
-    $("#zone-texte").textContent = O.mode === "web" ? "Dépose tes images ici" : O.mode === "facade" ? "Dépose la photo du bâtiment" : "Dépose une image ici";
+    $("#zone-texte").textContent = O.mode === "web" ? "Dépose tes images ici" : "Dépose une image ici";
     $("#fichier-droplet").multiple = O.mode === "web";
   }
   function majQualite() {
@@ -136,7 +135,6 @@
     if (!images.length) { notifier("Ce n'est pas une image"); return; }
     $("#zone-depot").scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (O.mode === "web") images.forEach(exportWeb);
-    else if (O.mode === "facade") window.decoupeFacade(images[0], { telecharger, nomPropre: propre });
     else mosaique(images[0]);
   }
 
