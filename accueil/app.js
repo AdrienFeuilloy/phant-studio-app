@@ -6,12 +6,14 @@
 
 /* ---------- Données par défaut ---------- */
 const PALETTE = [
-  { nom: "Sable", hex: "#CEB694", texte: "#1B1A18" },
-  { nom: "Encre", hex: "#1B1A18", texte: "#CEB694" },
-  { nom: "Rouge", hex: "#CC0C33", texte: "#CEB694" },
-  { nom: "Jaune", hex: "#D1A802", texte: "#1B1A18" },
-  { nom: "Turquoise", hex: "#02968A", texte: "#CEB694" },
-  { nom: "Sarcelle", hex: "#006B6E", texte: "#CEB694" }
+  { nom: "Sable", hex: "#E3CFB4", texte: "#150C1B" },
+  { nom: "Beige", hex: "#CEB694", texte: "#150C1B" },
+  { nom: "Encre Violet", hex: "#150C1B", texte: "#E3CFB4" },
+  { nom: "Framboise", hex: "#A12950", texte: "#E3CFB4" },
+  { nom: "Teal", hex: "#02968A", texte: "#150C1B" },
+  { nom: "Violet nuit", hex: "#2B0263", texte: "#E3CFB4" },
+  { nom: "Jaune doré", hex: "#F8AE53", texte: "#150C1B" },
+  { nom: "Orange", hex: "#E8724C", texte: "#150C1B" }
 ];
 
 const GROUPES_DEFAUT = [

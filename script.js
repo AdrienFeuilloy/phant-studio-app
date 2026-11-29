@@ -1,7 +1,7 @@
 'use strict';
 
 /* =====================================================================
-   PHANT STUDIO — Suivi & Gestion Projets  (v3.3.0)
+   PHANT STUDIO — Suivi & Gestion Projets  (v3.4.0)
    Données : localStorage (cet appareil) + data.json dans un dépôt
    GitHub PRIVÉ (synchronisation entre appareils).
    ===================================================================== */
@@ -514,7 +514,7 @@ async function openVersionsModal() {
         list.innerHTML = commits.map((c, i) => {
             const date = new Date(c.commit.author.date).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
             return `
-                <div class="flex items-center justify-between gap-2 px-4 py-2 min-h-[56px] border-t border-dashed border-[#1B1A18]/50 first:border-t-0">
+                <div class="flex items-center justify-between gap-2 px-4 py-2 min-h-[56px] border-t border-dashed border-[#150C1B]/50 first:border-t-0">
                     <span class="font-semibold">${escapeHtml(date)}${i === 0 ? ' <span class="st st-cours ml-2">actuelle</span>' : ''}</span>
                     ${i === 0 ? '' : `<button type="button" data-action="restoreVersion" data-id="${escapeHtml(c.sha)}" data-arg="${escapeHtml(date)}" class="btn btn-sm">Restaurer</button>`}
                 </div>`;
@@ -1268,7 +1268,7 @@ function renderStats() {
         cats[key].secs += Number(s.durationSeconds) || 0;
     });
     const catList = Object.values(cats).sort((a, b) => b.secs - a.secs);
-    const palette = ['#CC0C33', '#02968A', '#D1A802', '#1B1A18', '#8C6A43', '#5B7DB1', '#B5487A'];
+    const palette = ['#A12950', '#02968A', '#F8AE53', '#2B0263', '#E8724C', '#150C1B', '#CEB694'];
     document.getElementById('stats-categories').innerHTML = catList.length ? catList.map((c, i) => {
         const pct = total ? Math.round((c.secs / total) * 100) : 0;
         return `
@@ -1288,7 +1288,7 @@ function renderStats() {
                 const h = projectSecs(p.id) / 3600;
                 const real = h > 0 ? p.price / h : null;
                 const target = Number(p.hourlyRate) || 0;
-                const cls = real === null ? '' : real >= target ? 'text-[#01675F]' : 'text-[#8E0824]';
+                const cls = real === null ? '' : real >= target ? 'text-[#150C1B]' : 'text-[#A12950]';
                 return `<tr>
                     <td><button type="button" class="link text-left" data-action="openProjectDetailModal" data-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button></td>
                     <td class="whitespace-nowrap">${formatHours(h * 3600)}</td>
@@ -1681,10 +1681,10 @@ function renderProjectDetail(projectId) {
         const sid = escapeHtml(s.id);
         const late = !s.done && s.date && s.date < todayLocal();
         return `
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 py-2 border-t border-dashed border-[#1B1A18]/40 first:border-t-0">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 py-2 border-t border-dashed border-[#150C1B]/40 first:border-t-0">
                 <input type="checkbox" ${s.done ? 'checked' : ''} data-change="toggleStep" data-id="${pid}" data-arg="${sid}" class="check" aria-label="Étape faite : ${escapeHtml(s.label)}">
-                <input type="text" value="${escapeHtml(s.label)}" data-change="renameStep" data-id="${pid}" data-arg="${sid}" aria-label="Nom de l'étape" class="field flex-1 min-w-[140px] min-h-[40px] py-1 bg-transparent border-transparent hover:border-[#1B1A18]/40 ${s.done ? 'line-through text-[#57514A]' : 'font-semibold'}">
-                <input type="date" value="${escapeHtml(s.date || '')}" data-change="setStepDate" data-id="${pid}" data-arg="${sid}" aria-label="Date de l'étape" class="field field-inline min-h-[40px] py-1 text-[15px] ${late ? 'border-[#CC0C33] text-[#8E0824]' : ''}">
+                <input type="text" value="${escapeHtml(s.label)}" data-change="renameStep" data-id="${pid}" data-arg="${sid}" aria-label="Nom de l'étape" class="field flex-1 min-w-[140px] min-h-[40px] py-1 bg-transparent border-transparent hover:border-[#150C1B]/40 ${s.done ? 'line-through text-[#4D3C58]' : 'font-semibold'}">
+                <input type="date" value="${escapeHtml(s.date || '')}" data-change="setStepDate" data-id="${pid}" data-arg="${sid}" aria-label="Date de l'étape" class="field field-inline min-h-[40px] py-1 text-[15px] ${late ? 'border-[#A12950] text-[#A12950]' : ''}">
                 <span class="flex gap-1">
                     <button type="button" data-action="moveStep" data-id="${pid}" data-arg="${sid}" data-arg2="-1" class="btn btn-icon btn-ghost btn-sm" ${i === 0 ? 'disabled' : ''} aria-label="Monter l'étape"><i data-lucide="arrow-up" aria-hidden="true"></i></button>
                     <button type="button" data-action="moveStep" data-id="${pid}" data-arg="${sid}" data-arg2="1" class="btn btn-icon btn-ghost btn-sm" ${i === p.steps.length - 1 ? 'disabled' : ''} aria-label="Descendre l'étape"><i data-lucide="arrow-down" aria-hidden="true"></i></button>
@@ -1697,7 +1697,7 @@ function renderProjectDetail(projectId) {
         const url = safeUrl(l.url);
         return `
             <div class="flex items-center gap-2 py-1">
-                <i data-lucide="link" class="w-4 h-4 text-[#01675F] shrink-0" aria-hidden="true"></i>
+                <i data-lucide="link" class="w-4 h-4 text-[#150C1B] shrink-0" aria-hidden="true"></i>
                 ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="underline font-semibold truncate">${escapeHtml(l.label || url)}</a>` : `<span>${escapeHtml(l.label)}</span>`}
                 <button type="button" data-action="deleteLink" data-id="${pid}" data-arg="${escapeHtml(l.id)}" class="btn btn-icon btn-ghost btn-sm btn-danger ml-auto" aria-label="Supprimer le lien"><i data-lucide="x" aria-hidden="true"></i></button>
             </div>`;
@@ -1722,20 +1722,20 @@ function renderProjectDetail(projectId) {
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">${statusBadge(p.status)} <span class="muted text-sm font-semibold">${escapeHtml(typeLabel(p.type))}</span> ${p.deadline ? deadlineBadge(p) : ''}</div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="panel pb grid gap-2 content-start text-[15px] bg-[#FBFAF8]">
+            <div class="panel pb grid gap-2 content-start text-[15px] bg-[#F7F1E9]">
                 <p class="m-0"><span class="label inline">Client</span><br>${client ? escapeHtml(clientName(client)) + (client.company ? ' · ' + escapeHtml(client.company) : '') : 'Inconnu'}</p>
                 ${client && (client.email || client.phone) ? `<p class="m-0 text-sm">${client.email ? `<a class="underline" href="mailto:${escapeHtml(client.email)}">${escapeHtml(client.email)}</a>` : ''}${client.email && client.phone ? ' · ' : ''}${client.phone ? `<a class="underline" href="tel:${escapeHtml(client.phone.replace(/\s/g, ''))}">${escapeHtml(client.phone)}</a>` : ''}</p>` : ''}
                 <p class="m-0"><span class="label inline">Description</span><br>${escapeHtml(p.description || 'Aucune')}</p>
                 ${invoice ? `<a href="${escapeHtml(invoice)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm justify-self-start"><i data-lucide="receipt" aria-hidden="true"></i> Ouvrir le devis / la facture</a>` : ''}
             </div>
-            <div class="panel pb grid gap-3 content-start text-[15px] bg-[#FBFAF8]">
+            <div class="panel pb grid gap-3 content-start text-[15px] bg-[#F7F1E9]">
                 <div class="flex items-baseline gap-3 flex-wrap"><span class="num text-[40px] leading-none">${formatHours(totalSecs)}</span><span class="muted text-sm">${rate ? `${formatEuro(hours * rate)} à ${rate} €/h` : 'passées sur ce projet'}</span></div>
                 ${pct !== null ? `
                     <div class="grid gap-1">
                         <p class="m-0 text-sm font-semibold">Budget : ${escapeHtml(p.hourBudget)} h · ${pct} % utilisé${pct > 100 ? ' (dépassé)' : ''}</p>
                         <div class="bar"><div class="fill ${budgetCls}" data-pct="${pct}"></div></div>
                     </div>` : ''}
-                ${Number(p.price) > 0 ? `<p class="m-0 text-sm"><strong>Forfait :</strong> ${formatEuroRound(p.price)} → <strong class="${hours > 0 && p.price / hours < rate ? 'text-[#8E0824]' : 'text-[#01675F]'}">${hours > 0 ? formatEuroRound(p.price / hours) + '/h réels' : 'pas encore de temps'}</strong>${rate ? ` (visé : ${rate} €/h)` : ''}</p>` : ''}
+                ${Number(p.price) > 0 ? `<p class="m-0 text-sm"><strong>Forfait :</strong> ${formatEuroRound(p.price)} → <strong class="${hours > 0 && p.price / hours < rate ? 'text-[#A12950]' : 'text-[#150C1B]'}">${hours > 0 ? formatEuroRound(p.price / hours) + '/h réels' : 'pas encore de temps'}</strong>${rate ? ` (visé : ${rate} €/h)` : ''}</p>` : ''}
                 <div class="flex flex-wrap gap-2 pt-1">
                     <button type="button" data-action="startTimerForProject" data-id="${pid}" class="btn btn-primary"><i data-lucide="play" aria-hidden="true"></i> Lancer le chrono</button>
                     <button type="button" data-action="openManualSessionForProject" data-id="${pid}" class="btn"><i data-lucide="plus" aria-hidden="true"></i> Session</button>
@@ -1880,7 +1880,7 @@ function renderProjects() {
         const ns = nextStep(p);
         const budgetHtml = pct !== null ? `
             <div class="grid gap-1 text-sm">
-                <div class="flex justify-between gap-2"><span class="muted">Temps / budget</span><span class="font-semibold ${pct > 100 ? 'text-[#8E0824]' : ''}">${formatHours(secs)} / ${escapeHtml(p.hourBudget)} h</span></div>
+                <div class="flex justify-between gap-2"><span class="muted">Temps / budget</span><span class="font-semibold ${pct > 100 ? 'text-[#A12950]' : ''}">${formatHours(secs)} / ${escapeHtml(p.hourBudget)} h</span></div>
                 <div class="bar"><div class="fill ${pct > 100 ? 'over' : pct >= 80 ? 'warn' : ''}" data-pct="${pct}"></div></div>
             </div>` : '';
 
@@ -2045,13 +2045,13 @@ function renderClients() {
                         </div>
                         ${projects.length ? `<span class="num text-[22px] leading-none whitespace-nowrap">${formatHours(secs)}</span>` : ''}
                     </div>
-                    <p class="m-0 flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 shrink-0 text-[#57514A]" aria-hidden="true"></i> ${c.email ? `<a class="underline truncate" href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a>` : '<span class="muted">Pas d’email</span>'}</p>
-                    <p class="m-0 flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 shrink-0 text-[#57514A]" aria-hidden="true"></i> ${c.phone ? `<a class="underline" href="tel:${escapeHtml(c.phone.replace(/\s/g, ''))}">${escapeHtml(c.phone)}</a>` : '<span class="muted">Pas de téléphone</span>'}</p>
-                    <div class="pc-only grid gap-1 pt-2 border-t border-dashed border-[#1B1A18]/40">
+                    <p class="m-0 flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 shrink-0 text-[#4D3C58]" aria-hidden="true"></i> ${c.email ? `<a class="underline truncate" href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a>` : '<span class="muted">Pas d’email</span>'}</p>
+                    <p class="m-0 flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 shrink-0 text-[#4D3C58]" aria-hidden="true"></i> ${c.phone ? `<a class="underline" href="tel:${escapeHtml(c.phone.replace(/\s/g, ''))}">${escapeHtml(c.phone)}</a>` : '<span class="muted">Pas de téléphone</span>'}</p>
+                    <div class="pc-only grid gap-1 pt-2 border-t border-dashed border-[#150C1B]/40">
                         <p class="m-0"><span class="muted">Facturation :</span> ${escapeHtml(c.address || '—')}</p>
                         ${c.deliveryAddress ? `<p class="m-0"><span class="muted">Livraison :</span> ${escapeHtml(c.deliveryAddress)}</p>` : ''}
                     </div>
-                    ${projects.length ? `<div class="grid gap-1 pt-2 border-t border-dashed border-[#1B1A18]/40">
+                    ${projects.length ? `<div class="grid gap-1 pt-2 border-t border-dashed border-[#150C1B]/40">
                         <p class="m-0 label">${projects.length} projet${projects.length > 1 ? 's' : ''}</p>
                         ${projects.map(p => `<button type="button" data-action="openProjectDetailModal" data-id="${escapeHtml(p.id)}" class="flex items-center justify-between gap-3 w-full text-left py-1 min-h-[36px] hover:underline"><span class="truncate font-semibold">${escapeHtml(p.name)}</span>${statusBadge(p.status)}</button>`).join('')}
                     </div>` : '<p class="m-0 hint">Aucun projet</p>'}
