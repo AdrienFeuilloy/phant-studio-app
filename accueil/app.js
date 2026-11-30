@@ -64,7 +64,7 @@ const MOTEURS = [
   { id: "unsplash", nom: "Unsplash", url: "https://unsplash.com/s/photos/" }
 ];
 
-const REGLAGES_DEFAUT = { prenom: "Adrien", taux: 35, ville: "", mode: "sombre", moteur: "google" };
+const REGLAGES_DEFAUT = { prenom: "Adrien", taux: 45, ville: "", mode: "sombre", moteur: "google" };
 
 /* ---------- Stockage ---------- */
 // Préfixe propre à cette page : ne touche jamais aux données des autres applis
