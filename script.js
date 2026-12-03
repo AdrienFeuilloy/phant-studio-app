@@ -72,7 +72,7 @@ function lsDel(key) { try { localStorage.removeItem(key); } catch (e) { /* rien 
 function safeParse(str, fallback) { try { return str ? JSON.parse(str) : fallback; } catch (e) { return fallback; } }
 
 function emptyData() {
-    return { clients: [], projects: [], sessions: [], notes: '', settings: { monthlyGoalHours: null }, updatedAt: null };
+    return { clients: [], projects: [], sessions: [], notes: '', settings: { monthlyGoalHours: null }, siteTodo: [], updatedAt: null };
 }
 
 function normalizeProject(p) {
@@ -94,6 +94,7 @@ function normalizeData(d) {
         sessions: Array.isArray(d.sessions) ? d.sessions : [],
         notes: typeof d.notes === 'string' ? d.notes : '',
         settings: { monthlyGoalHours: null, ...(d.settings || {}) },
+        siteTodo: Array.isArray(d.siteTodo) ? d.siteTodo : [],
         updatedAt: d.updatedAt || null
     };
 }
@@ -167,12 +168,12 @@ const ACTIONS = {
     editProject, deleteProject, cancelClientModal, cancelProjectModal, suggestBudgetFromPrice, openLoginSetup, openVersionsModal,
     exportBackupJSON, logout, logoutAll, restoreVersion, openProjectDetailModal, editSession, deleteSession, startTimerForProject,
     openManualSessionForProject, addStep, moveStep, deleteStep, deleteLink, openNotesForProject, setProjectFilter,
-    editClient, deleteClient,
+    editClient, deleteClient, loadSite, toggleSiteTodo, deleteSiteTodo,
     // champs (change / input)
     onTimerFieldChange, switchNotesTarget, renderProjects, renderClients, renderStats, renderSessions, saveMonthlyGoal,
     toggleBudgetInput, importBackupJSON, toggleStep, renameStep, setStepDate,
     // formulaires (submit)
-    saveManualSession, saveClient, saveProject, handleLoginSubmit, handleAuthSubmit, addLink
+    saveManualSession, saveClient, saveProject, handleLoginSubmit, handleAuthSubmit, addLink, addSiteTodo
 };
 
 function actionArgs(el) {
@@ -851,7 +852,7 @@ function setupKeyboard() {
 }
 
 // Onglets : l'adresse garde l'onglet ouvert (#projets…), pour le rechargement et le bouton Retour
-const TAB_SLUGS = { dashboard: '', timer: 'chrono', projects: 'projets', planning: 'planning', clients: 'clients', stats: 'stats' };
+const TAB_SLUGS = { dashboard: '', timer: 'chrono', projects: 'projets', planning: 'planning', clients: 'clients', stats: 'stats', site: 'site' };
 function tabFromHash() {
     const slug = decodeURIComponent(location.hash.replace(/^#/, ''));
     return Object.keys(TAB_SLUGS).find(k => TAB_SLUGS[k] === slug) || 'dashboard';
@@ -872,6 +873,7 @@ function switchTab(tabId) {
         else history.pushState(null, '', location.pathname + location.search);
     }
     if (wasHidden) window.scrollTo({ top: 0 });
+    if (tabId === 'site' && wasHidden) loadSite();
     refreshIcons();
 }
 window.addEventListener('hashchange', () => switchTab(tabFromHash()));
@@ -2130,4 +2132,99 @@ function deleteClient(id) {
     appData.sessions = appData.sessions.filter(s => !projIds.includes(s.projectId));
     if (projIds.includes(currentNotesTarget)) switchNotesTarget('general');
     commitChange();
+}
+
+/* ---------------------------------------------------------------------
+   ONGLET SITE : état du site PhantStudio
+   Lecture seule : uniquement des requêtes GET vers api.github.com, sur les 2 dépôts du site (liste fixe).
+   La liste « Avant le lancement » est enregistrée dans data.json (siteTodo), comme le reste.
+   --------------------------------------------------------------------- */
+const SITE_REPOS = { pub: 'site-phantstudio', src: 'site-phantstudio-source' };
+const SITE_PAGE_LABELS = { '': 'Accueil', apropos: 'À propos', contact: 'Contact', 'mentions-legales': 'Mentions légales', confidentialite: 'Confidentialité' };
+const DEFAULT_SITE_TODO = [
+    ['Page Contact', 1], ['Mentions légales', 1], ['Charte PhantStudio v2.0 appliquée', 1],
+    ['Page Confidentialité (à vérifier)', 0], ['Image d’aperçu réseaux sociaux 1200×630 (og:image)', 0],
+    ['Sitemap.xml + ligne Sitemap dans robots.txt', 0], ['Conditions générales (quand je vends)', 0],
+    ['Changer le titre « Site en travaux »', 0], ['Mesurer vitesse, contrastes, liens cassés (Lighthouse)', 0],
+    ['Un seul appel à action clair', 0], ['Formulaire de contact : validation + anti-spam sans script extérieur', 0],
+    ['Mesure d’audience : décider (par défaut aucune)', 0]
+].map(([label, done], i) => ({ id: 'sd' + (i + 1), label, done: !!done }));
+let siteLoading = false;
+
+function siteTodoList() { return appData.siteTodo.length ? appData.siteTodo : DEFAULT_SITE_TODO; }
+// Au premier changement, la liste par défaut est copiée dans les données
+function siteTodoEdit() { if (!appData.siteTodo.length) appData.siteTodo = DEFAULT_SITE_TODO.map(t => ({ ...t })); return appData.siteTodo; }
+
+function renderSiteTodo() {
+    const list = siteTodoList(), done = list.filter(t => t.done).length;
+    document.getElementById('site-todo-count').textContent = `${done} sur ${list.length}`;
+    const bar = document.getElementById('site-todo-bar');
+    bar.dataset.pct = list.length ? Math.round(done / list.length * 100) : 0;
+    document.getElementById('site-todo').innerHTML = list.map(t => `
+        <div class="row row-nowhen">
+            <label class="what flex items-center gap-3"><input type="checkbox" class="check" ${t.done ? 'checked' : ''} data-change="toggleSiteTodo" data-id="${escapeHtml(t.id)}" aria-label="Fait : ${escapeHtml(t.label)}"><span class="${t.done ? 'muted' : ''}">${escapeHtml(t.label)}</span></label>
+            <button type="button" data-action="deleteSiteTodo" data-id="${escapeHtml(t.id)}" class="link link-danger" aria-label="Supprimer ${escapeHtml(t.label)}">Supprimer</button>
+        </div>`).join('');
+    refreshIcons();
+}
+function toggleSiteTodo(id, checked) {
+    const t = siteTodoEdit().find(x => x.id === id);
+    if (t) { t.done = !!checked; commitChange({ rerender: false }); renderSiteTodo(); }
+}
+function deleteSiteTodo(id) {
+    appData.siteTodo = siteTodoEdit().filter(x => x.id !== id);
+    commitChange({ rerender: false }); renderSiteTodo();
+}
+function addSiteTodo(e) {
+    e.preventDefault();
+    const input = document.getElementById('site-todo-new'), label = input.value.trim();
+    if (!label) return;
+    siteTodoEdit().push({ id: 'sd' + Date.now().toString(36), label, done: false });
+    input.value = '';
+    commitChange({ rerender: false }); renderSiteTodo();
+}
+
+// GET uniquement, dépôts de la liste fixe, jamais d'écriture
+async function siteGet(key, path, raw = false) {
+    const repo = SITE_REPOS[key];
+    if (!repo) throw new GitHubError(0, 'Dépôt non autorisé');
+    const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.username)}/${repo}/${path}`;
+    const res = await ghFetch(url, { method: 'GET', headers: raw ? { 'Accept': 'application/vnd.github.raw+json' } : {} });
+    if (res.status === 404 || res.status === 403) throw new GitHubError(res.status, 'Ce jeton n’a pas accès à ce dépôt (à ajouter dans les réglages du jeton GitHub, lecture suffit)');
+    if (!res.ok) throw new GitHubError(res.status, ghErrorText(res.status));
+    return raw ? res.text() : res.json();
+}
+function siteRoutes(js) {
+    const m = /const ROUTES\s*=\s*\{([^}]*)\}/.exec(js);
+    if (!m) return [];
+    return [...m[1].matchAll(/(?:'([^']*)'|([A-Za-z0-9_-]+))\s*:/g)].map(x => x[1] ?? x[2]).filter(k => !k.startsWith('_'));
+}
+function siteDate(iso) { return iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+
+async function loadSite() {
+    if (siteLoading) return;
+    renderSiteTodo();
+    const set = (id, html) => { document.getElementById(id).innerHTML = html; };
+    if (!isConfigured()) { set('site-pub', '<p class="empty">Connecte-toi pour lire les dépôts du site.</p>'); set('site-src', ''); set('site-log', ''); return; }
+    siteLoading = true;
+    ['site-pub', 'site-src', 'site-log'].forEach(id => set(id, '<p class="empty">Chargement…</p>'));
+    const rd = (txt) => `<p class="empty err">${escapeHtml(txt)}</p>`;
+    try {
+        const out = {};
+        for (const key of ['pub', 'src']) {
+            try {
+                const [commits, js] = await Promise.all([siteGet(key, 'commits?per_page=6'), siteGet(key, 'contents/js/app.js', true)]);
+                out[key] = { commits, routes: siteRoutes(js) };
+            } catch (err) { out[key] = { error: err.message || 'Erreur' }; }
+        }
+        const pubRoutes = out.pub.routes || [], srcRoutes = out.src.routes || [];
+        const pageRow = (k, badge, cls) => `<div class="row row-nowhen"><span class="what"><b>${escapeHtml(SITE_PAGE_LABELS[k] || k)}</b></span><span class="st ${cls}">${badge}</span></div>`;
+        const when = (o) => o.commits && o.commits[0] ? `Dernière modification : ${escapeHtml(siteDate(o.commits[0].commit.author.date))}` : '';
+        set('site-pub', out.pub.error ? rd(out.pub.error) : pubRoutes.map(k => pageRow(k, 'En ligne', 'st-cours')).join('') + `<p class="empty muted">${when(out.pub)}</p>`);
+        set('site-src', out.src.error ? rd(out.src.error) : srcRoutes.map(k => pageRow(k, pubRoutes.includes(k) ? 'En ligne' : 'En travail', pubRoutes.includes(k) ? 'st-cours' : 'st-devis')).join('') + `<p class="empty muted">${when(out.src)}</p>`);
+        const log = ['pub', 'src'].flatMap(key => (out[key].commits || []).map(c => ({ d: c.commit.author.date, m: c.commit.message.split('\n')[0], key })))
+            .sort((a, b) => b.d.localeCompare(a.d)).slice(0, 8);
+        set('site-log', log.length ? log.map(c => `<div class="row row-nowhen"><span class="what"><b>${escapeHtml(c.m)}</b><span>${c.key === 'pub' ? 'site public' : 'site en travail'}</span></span><span class="muted text-sm">${escapeHtml(siteDate(c.d))}</span></div>`).join('') : '<p class="empty">Aucun changement lu.</p>');
+        document.getElementById('site-sub').textContent = `Lecture seule · actualisé à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+    } finally { siteLoading = false; }
 }

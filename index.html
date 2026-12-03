@@ -69,6 +69,9 @@
             <button type="button" data-action="switchTab" data-arg="stats" id="btn-tab-stats" class="tab">
                 <i data-lucide="bar-chart-3" aria-hidden="true"></i><span>Stats</span>
             </button>
+            <button type="button" data-action="switchTab" data-arg="site" id="btn-tab-site" class="tab">
+                <i data-lucide="globe" aria-hidden="true"></i><span>Site</span>
+            </button>
         </div>
     </nav>
 
@@ -327,6 +330,43 @@
                 <input type="search" id="client-search" data-input="renderClients" placeholder="Nom, entreprise, email, téléphone…" class="field">
             </div>
             <div class="cards" id="clients-grid"></div>
+        </section>
+
+        <!-- ================= SITE ================= -->
+        <section id="tab-site" class="tab-content hidden grid gap-6" aria-labelledby="btn-tab-site">
+            <div class="page-head">
+                <div>
+                    <h2 class="page-title">Le site PhantStudio</h2>
+                    <p class="page-sub" id="site-sub">Lecture seule des dépôts du site.</p>
+                </div>
+                <button type="button" data-action="loadSite" class="btn"><i data-lucide="refresh-cw" aria-hidden="true"></i> Actualiser</button>
+            </div>
+            <section class="panel" aria-labelledby="site-todo-title">
+                <div class="ph"><h3 id="site-todo-title" class="ph-title">Avant le lancement</h3><span id="site-todo-count" class="count"></span></div>
+                <div class="pb grid gap-3">
+                    <div class="bar" role="presentation"><div id="site-todo-bar" class="fill" data-pct="0"></div></div>
+                    <div id="site-todo" class="rows"></div>
+                    <form data-submit="addSiteTodo" class="flex gap-2">
+                        <label for="site-todo-new" class="sr-only-text">Nouvelle tâche</label>
+                        <input type="text" id="site-todo-new" class="field" maxlength="120" placeholder="Ajouter une tâche…" autocomplete="off">
+                        <button type="submit" class="btn btn-primary"><i data-lucide="plus" aria-hidden="true"></i> Ajouter</button>
+                    </form>
+                </div>
+            </section>
+            <div class="grid gap-6 md:grid-cols-2">
+                <section class="panel" aria-labelledby="site-pub-title">
+                    <div class="ph"><h3 id="site-pub-title" class="ph-title">Site public</h3><span id="site-pub-state" class="muted text-sm"></span></div>
+                    <div id="site-pub" class="rows"></div>
+                </section>
+                <section class="panel" aria-labelledby="site-src-title">
+                    <div class="ph"><h3 id="site-src-title" class="ph-title">Site complet (en travail)</h3><span id="site-src-state" class="muted text-sm"></span></div>
+                    <div id="site-src" class="rows"></div>
+                </section>
+            </div>
+            <section class="panel" aria-labelledby="site-log-title">
+                <div class="ph"><h3 id="site-log-title" class="ph-title">Derniers changements</h3></div>
+                <div id="site-log" class="rows"></div>
+            </section>
         </section>
 
         <!-- ================= STATS ================= -->
