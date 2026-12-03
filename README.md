@@ -5,7 +5,7 @@ Appli web installable (téléphone et ordinateur) pour suivre les projets de Pha
 Site statique (HTML, CSS, JavaScript), sans outil de compilation, hébergé sur GitHub Pages : https://adrienfeuilloy.github.io/phant-suivi/
 
 ## Les onglets
-Tableau de bord, Chrono & notes, Projets, Planning, Clients, Stats, Site (pages en ligne ou en travail, liste « Avant le lancement », derniers changements ; lecture seule).
+Tableau de bord, Chrono & notes, Projets, Planning, Clients, Stats, Gabarits (grilles de composition à télécharger en SVG), Site (pages en ligne ou en travail, liste « Avant le lancement », derniers changements ; lecture seule).
 
 ## Où sont les données
 Sur l'appareil (stockage du navigateur) et dans `data.json` du dépôt privé `donnees-privees`, synchronisé par l'API GitHub à chaque modification. Ce dépôt public ne contient que le code : aucune donnée, aucun jeton en clair.
@@ -20,6 +20,7 @@ Identifiant + mot de passe propres à cette appli. Le jeton GitHub est chiffré 
 | `script.js` | Toute la logique de l'appli |
 | `sw.js`, `manifest.webmanifest` | Fonctionnement hors connexion et installation |
 | `accueil/` | Page « Nouvel onglet » PHANT. (extension Chrome) |
+| `gabarits/` | Gabarits de grille SVG (affiches, carte, faire-part, web) |
 | `fonts/`, `vendor/` | Polices et bibliothèque d'icônes hébergées ici (aucun script extérieur) |
 | `acces.json` | Jeton chiffré (ne pas régénérer sans raison) |
 

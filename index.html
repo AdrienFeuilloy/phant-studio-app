@@ -72,6 +72,9 @@
             <button type="button" data-action="switchTab" data-arg="site" id="btn-tab-site" class="tab">
                 <i data-lucide="globe" aria-hidden="true"></i><span>Site</span>
             </button>
+            <button type="button" data-action="switchTab" data-arg="gabarits" id="btn-tab-gabarits" class="tab">
+                <i data-lucide="grid-3x3" aria-hidden="true"></i><span>Gabarits</span>
+            </button>
         </div>
     </nav>
 
@@ -366,6 +369,57 @@
             <section class="panel" aria-labelledby="site-log-title">
                 <div class="ph"><h3 id="site-log-title" class="ph-title">Derniers changements</h3></div>
                 <div id="site-log" class="rows"></div>
+            </section>
+        </section>
+
+        <!-- ================= GABARITS ================= -->
+        <section id="tab-gabarits" class="tab-content hidden grid gap-6" aria-labelledby="btn-tab-gabarits">
+            <div class="page-head">
+                <div>
+                    <h2 class="page-title">Gabarits de grille</h2>
+                    <p class="page-sub">Fichiers SVG à ouvrir dans Illustrator, Affinity ou Figma. Calques : fond-perdu, format-fini, marges, colonnes, rangées. Impression : fond perdu de 3 mm inclus.</p>
+                </div>
+            </div>
+            <section class="panel" aria-labelledby="gab-title">
+                <div class="ph"><h3 id="gab-title" class="ph-title">Formats habituels</h3><span class="count">9</span></div>
+                <div class="rows">
+                    <div class="row row-nowhen">
+                        <span class="what"><b>Affiche A3</b><span>297 × 420 mm · 6 colonnes × 8 rangées · marges 20 mm</span></span>
+                        <a href="gabarits/affiche-A3-297x420.svg" download class="link">Télécharger</a>
+                    </div>
+                    <div class="row row-nowhen">
+                        <span class="what"><b>Affiche 50 × 70 cm</b><span>500 × 700 mm · 6 × 9 · marges 30 mm</span></span>
+                        <a href="gabarits/affiche-50x70.svg" download class="link">Télécharger</a>
+                    </div>
+                    <div class="row row-nowhen">
+                        <span class="what"><b>Affiche 70 × 100 cm</b><span>700 × 1000 mm · 8 × 12 · marges 40 mm</span></span>
+                        <a href="gabarits/affiche-70x100.svg" download class="link">Télécharger</a>
+                    </div>
+                    <div class="row row-nowhen">
+                        <span class="what"><b>Carte de visite</b><span>85 × 55 mm · 4 × 3 · marges 5 mm</span></span>
+                        <a href="gabarits/carte-de-visite-85x55.svg" download class="link">Télécharger</a>
+                    </div>
+                    <div class="row row-nowhen">
+                        <span class="what"><b>Faire-part A6</b><span>105 × 148 mm · 4 × 6 · marges 10 mm</span></span>
+                        <a href="gabarits/faire-part-A6-105x148.svg" download class="link">Télécharger</a>
+                    </div>
+                    <div class="row row-nowhen">
+                        <span class="what"><b>Faire-part carré</b><span>140 × 140 mm · 4 × 4 · marges 12 mm</span></span>
+                        <a href="gabarits/faire-part-carre-140x140.svg" download class="link">Télécharger</a>
+                    </div>
+                    <div class="row row-nowhen">
+                        <span class="what"><b>Faire-part 10 × 21 cm</b><span>100 × 210 mm · 3 × 8 · marges 8 et 10 mm</span></span>
+                        <a href="gabarits/faire-part-10x21.svg" download class="link">Télécharger</a>
+                    </div>
+                    <div class="row row-nowhen">
+                        <span class="what"><b>Web, écran large</b><span>1 440 × 900 px · 12 colonnes · gouttière 24 px</span></span>
+                        <a href="gabarits/web-ecran-large-1440x900.svg" download class="link">Télécharger</a>
+                    </div>
+                    <div class="row row-nowhen">
+                        <span class="what"><b>Web, mobile</b><span>390 × 844 px · 4 colonnes · gouttière 16 px</span></span>
+                        <a href="gabarits/web-mobile-390x844.svg" download class="link">Télécharger</a>
+                    </div>
+                </div>
             </section>
         </section>
 

@@ -852,7 +852,7 @@ function setupKeyboard() {
 }
 
 // Onglets : l'adresse garde l'onglet ouvert (#projets…), pour le rechargement et le bouton Retour
-const TAB_SLUGS = { dashboard: '', timer: 'chrono', projects: 'projets', planning: 'planning', clients: 'clients', stats: 'stats', site: 'site' };
+const TAB_SLUGS = { dashboard: '', timer: 'chrono', projects: 'projets', planning: 'planning', clients: 'clients', stats: 'stats', site: 'site', gabarits: 'gabarits' };
 function tabFromHash() {
     const slug = decodeURIComponent(location.hash.replace(/^#/, ''));
     return Object.keys(TAB_SLUGS).find(k => TAB_SLUGS[k] === slug) || 'dashboard';
