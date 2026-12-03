@@ -588,7 +588,7 @@ function logout() {
    et un mot de passe choisis ici, puis publié dans acces.json à la racine de ce
    dépôt (seul le chiffré est public). Rien n'est partagé avec les autres applis.
    --------------------------------------------------------------------- */
-const LOGIN_REPO = 'adrienfeuilloy/phant-studio-app';
+const LOGIN_REPO = 'adrienfeuilloy/phant-suivi';
 const LOGIN_FILE = 'acces.json';
 const LOGIN_ITER = 600000;
 let loginBlob = null;
@@ -707,10 +707,10 @@ async function handleLoginSubmit(e) {
         });
         if (!r.ok) throw new GitHubError(r.status, ghErrorText(r.status));
         lsSet(LS.acces, blob);
-        msg.textContent = '✓ Activé. Les autres appareils seront déconnectés et effacés à leur prochaine ouverture. Pour les reconnecter, ouvrez adrienfeuilloy.github.io/phant-studio-app et saisissez ces identifiant et mot de passe (disponible d\'ici une minute).';
+        msg.textContent = '✓ Activé. Les autres appareils seront déconnectés et effacés à leur prochaine ouverture. Pour les reconnecter, ouvrez adrienfeuilloy.github.io/phant-suivi et saisissez ces identifiant et mot de passe (disponible d\'ici une minute).';
     } catch (err) {
         msg.textContent = (err.status === 403 || err.status === 404)
-            ? '✗ Le jeton n\'a pas accès au dépôt phant-studio-app. Ajoutez-le à votre jeton GitHub (Repository access, Contents : lecture et écriture), puis réessayez.'
+            ? '✗ Le jeton n\'a pas accès au dépôt phant-suivi. Ajoutez-le à votre jeton GitHub (Repository access, Contents : lecture et écriture), puis réessayez.'
             : '✗ Échec de la publication (' + err.message + '). Réessayez.';
     }
     btn.disabled = false;
