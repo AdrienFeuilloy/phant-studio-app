@@ -393,3 +393,8 @@ details > summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Onglet Gabarits : aperçu avant téléchargement */
+.row-gab { grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; }
+.gab-prev { width: 64px; height: 64px; object-fit: contain; background: #fff; border: 1px solid var(--filet); }
+.row-gab .why { color: var(--encre); font-size: 14px; margin-top: 2px; }
